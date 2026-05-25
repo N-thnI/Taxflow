@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaxFlow - Obsidian Gold Edition</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand-container">
+      <svg class="logo-icon" viewBox="0 0 24 24">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      <div class="brand-name">TaxFlow</div>
+    </div>
+
+    <nav class="nav-group">
+      <button class="nav-btn active" data-target="view-dashboard">Dashboard</button>
+      <button class="nav-btn" data-target="view-transactions">Transactions</button>
+      <button class="nav-btn" data-target="view-accounts">Accounts</button>
+      <button class="nav-btn" data-target="view-settings">Settings</button>
+    </nav>
+
+    <div class="user-profile">
+      <div class="avatar">TF</div>
+      <div>
+        <div class="profile-name">TaxFlow Admin</div>
+        <div class="profile-email">admin@taxflow.io</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    
+    <div id="view-dashboard" class="app-view active">
+      <div class="main-header-panel">
+        <div>
+          <h2 id="currentWorkspaceTitle">💼 Business Account</h2>
+        </div>
+        
+        <div class="workspace-toggle-bar">
+          <button class="toggle-tab active-biz" id="mainToggleBiz" onclick="switchMainWorkspace('BUSINESS')">Business Workspace</button>
+          <button class="toggle-tab" id="mainTogglePers" onclick="switchMainWorkspace('PERSONAL')">Personal Workspace</button>
+        </div>
+      </div>
+
+      <section class="hero-card">
+        <div class="hero-info">
+          <label id="balanceLabel">Net Account Volume</label>
+          <div class="main-balance" id="portfolioBalance">₦0.00</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+            Active tracking threshold milestone baseline monitor.
+          </div>
+        </div>
+        <button class="action-trigger-btn" id="openModalBtn">+ Log Transaction</button>
+      </section>
+
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <label>Total Inflows (Income)</label>
+          <div class="metric-value" id="totalInflows" style="color: #48bb78;">₦0.00</div>
+        </div>
+        <div class="metric-card">
+          <label>Total Outflows (Expenses)</label>
+          <div class="metric-value" id="totalOutflows" style="color: #f56565;">₦0.00</div>
+        </div>
+        <div class="metric-card">
+          <label>Audit-Ready Ledger Rows</label>
+          <div class="metric-value" id="recordCount" style="color: var(--gold-primary);">0</div>
+        </div>
+      </section>
+
+      <section class="charts-row">
+        <div class="dashboard-panel tax-base-card">
+          <div class="panel-header">
+            <h3>Taxable Revenue Segment</h3>
+          </div>
+          <div class="tax-base-content-body">
+            <div id="taxableIncomeLabel">Taxable Income Base: ₦0.00</div>
+            <div id="taxThresholdAlert" style="font-size: 0.85rem; margin-top: 6px;"></div>
+            <p class="tax-info-subtext" style="margin-top: 8px;">
+              Excludes loans, internal capital injections, personal gifts, and non-taxable reserves. Tracks toward the ₦800,000 regulatory milestone check.
+            </p>
+          </div>
+        </div>
+
+        <div class="dashboard-panel">
+          <div class="panel-header">
+            <h3 id="chartPanelTitle">Business Asset Matrix</h3>
+          </div>
+          <div class="chart-canvas-split">
+            <svg viewBox="0 0 200 200" class="donut-svg-frame">
+              <circle cx="100" cy="100" r="70" fill="none" stroke="#2a2a30" stroke-width="14"/>
+              <circle id="donutInflowSeg" cx="100" cy="100" r="70" fill="none" stroke="var(--gold-primary)" stroke-width="14" stroke-dasharray="0 440" stroke-dashoffset="0"/>
+              <circle id="donutOutflowSeg" cx="100" cy="100" r="70" fill="none" stroke="var(--business-cyan)" stroke-width="14" stroke-dasharray="0 440" stroke-dashoffset="0"/>
+            </svg>
+            <div class="donut-dynamic-legend" id="donutLegendContainer">
+              </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-panel">
+        <div class="panel-header">
+          <h3>Recent Log Streams</h3>
+          <input type="text" id="ledgerSearch" placeholder="🔍 Filter description...">
+        </div>
+        <table class="ledger-table-wrapper">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Type</th>
+              <th>Category Tag</th>
+              <th style="text-align: right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div id="view-transactions" class="app-view">
+      <div class="panel-header" style="margin-bottom: 24px;">
+        <h2>Complete Financial Ledger</h2>
+        <input type="text" id="fullTxSearch" placeholder="🔍 Global audit search..." style="width: 320px;">
+      </div>
+
+      <div class="dashboard-panel">
+        <table class="ledger-table-wrapper">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Description</th>
+              <th>Scope</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th style="text-align: right;">Amount</th>
+              <th style="text-align: center; width: 80px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="fullTxTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-accounts" class="app-view">
+      <div style="margin-bottom: 32px;"><h2>Account Liquidity Matrix</h2></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+        <div class="dashboard-panel asset-card-biz">
+          <h4 class="gold-label">Business Pool Balance</h4>
+          <div class="account-card-balance" id="accountCardBiz">₦0.00</div>
+        </div>
+        <div class="dashboard-panel asset-card-pers">
+          <h4 class="muted-label">Personal Pool Balance</h4>
+          <div class="account-card-balance" id="accountCardPers">₦0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-settings" class="app-view">
+      <div style="margin-bottom: 32px;"><h2>System Control</h2></div>
+      <div class="dashboard-panel" style="max-width: 600px; gap: 24px;">
+        <div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 8px;">Tax Reconciliation Export</h3>
+          <button onclick="exportTaxStratifiedCSV()" class="action-trigger-btn" style="width: 100%;">📊 Export Audit-Ready XLSX Summary Workbook</button>
+        </div>
+        <hr style="border: none; border-top: 1px solid var(--border-color);">
+        <div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 8px; color: #f56565;">Data Operations</h3>
+          <button onclick="purgeSystemCache()" class="action-trigger-btn" style="background: none; border: 1px solid #f56565; color: #f56565;">Wipe Local Storage</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="entry-modal" id="modalContainer">
+      <div class="modal-header">
+        <h3 id="modalContextTitle">Log Transaction</h3>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <form class="modal-form" id="expenseForm">
+        <div class="form-group">
+          <label>Transaction Flow Type</label>
+          <select id="txFlowType" required onchange="updateCategoryDropdown()">
+            <option value="INFLOW">Inflow (Income / Revenue)</option>
+            <option value="OUTFLOW" selected>Outflow (Expense / Payment)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transaction Date</label>
+          <input type="date" id="txDate" required>
+        </div>
+        <div class="form-group">
+          <label>Item Description</label>
+          <input type="text" id="description" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Amount (₦)</label>
+          <input type="number" id="amount" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Tax Classification Category</label>
+          <select id="category" required></select>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="modalSubmitBtn">Commit Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastNotification" class="toast-hidden-frame">
+    <div class="toast-card-body">
+      <div class="toast-icon">⚡</div>
+      <div>
+        <div class="toast-title">Threshold Notification</div>
+        <div class="toast-desc">Taxable Revenue base has crossed the statutory ₦800,000 parameter mark.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
